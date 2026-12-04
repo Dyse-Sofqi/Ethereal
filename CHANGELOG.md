@@ -5,6 +5,23 @@ All notable changes to this theme are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 this project follows [Semantic Versioning](https://semver.org/).
 
+## [1.6.3] - 2026-12-04
+
+**错误修复.**
+
+- **修复左侧边栏上下分栏后的圆角、左侧缩进与仓库名接缝.** 旧规则假设左栏只有一组标签，
+  只给第一组内容容器设置 `margin: 0` 与「上圆角、方底」；上下分栏后，上栏底部被强制变成直角，
+  下栏则回退到通用规则的 `margin-left: 5px` 与完整圆角，既出现左侧缝隙，也无法与仓库名条
+  平整衔接。现改为左栏各分栏统一左边距与独立圆角，仅最后一组标签保留上圆角、方底和无下边框，
+  以接续仓库名条；单栏布局保持原样。
+- **修复上下分栏拖拽线穿过上栏圆角.** 左栏横向 `workspace-leaf-resize-handle` 的
+  `border-bottom` 是通长直线，叠在已恢复圆角的卡片底部。现仅将这条拖拽线的下边框透明化，
+  保留 `row-resize` 光标与拖拽功能。
+- **回归验证.** 隔离 Obsidian 真机实例覆盖上下分栏与单栏两种布局：分栏时上栏四角圆角、
+  下栏上圆角方底、两栏左边距均为 0，下栏底边与仓库名条顶边坐标一致；单栏仍保持原有的
+  上圆角方底。横向拖拽线 computed `border-bottom-color` 为透明，`cursor` 仍为 `row-resize`。
+  `validate-settings`、CSS 语法/回归守卫与明暗 mock 渲染均通过。
+
 ## [1.6.2] - 2026-10-09
 
 **错误修复.**

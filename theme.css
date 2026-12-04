@@ -8287,12 +8287,15 @@ body {
 .workspace-ribbon {
   border-right: 0px;
 }
-/* 文件列表顶部圆角、仓库底部圆角、中间分界线、背景颜色 */
-div.workspace-split.mod-horizontal.mod-sidedock.mod-left-split>div.workspace-tabs.mod-top.mod-top-left-space>div.workspace-tab-container {
+/* 左栏各分栏独立圆角；仅视觉上紧邻仓库名的最后一栏保持方底 */
+.workspace-split.mod-left-split > .workspace-tabs > .workspace-tab-container {
   border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  margin: 0px;
+}
+.workspace-split.mod-left-split > .workspace-tabs:not(:has(~ .workspace-tabs)) > .workspace-tab-container {
   border-radius: 8px 8px 0px 0px;
   border-bottom: 0px;
-  margin: 0px;
 }
 body:not(.is-mobile) .workspace-split.mod-left-split .workspace-sidedock-vault-profile {
   border: 1px solid var(--background-modifier-border);
@@ -8319,6 +8322,10 @@ div.workspace-tabs.mod-top.mod-top-right-space>div.workspace-tab-container {
   border-inline-end-style: none;
   border-inline-end-width: var(--divider-width);
   border-color: transparent;
+}
+/* 左栏上下分栏的拖拽线透明，避免直线穿过卡片的圆角 */
+.workspace-split.mod-left-split > .workspace-tabs > .workspace-leaf-resize-handle {
+  border-bottom-color: transparent;
 }
 
 /* 隐藏标签页底部小凹角、原标签页标签阴影，用内部阴影取代 */

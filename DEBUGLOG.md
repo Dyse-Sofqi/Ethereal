@@ -7,6 +7,85 @@
 
 ---
 
+## 2026-12-04 · 左侧边栏上下分栏的圆角、缩进、仓库名接缝与拖拽线重叠
+
+**结论**：旧选择器只认左栏第一组标签；仓库名条在 DOM 中位于标签之前，靠 `order: 1`
+视觉上移到底部；用户后来看到的横线则来自横向分栏拖拽手柄的 `border-bottom`，不是卡片边框。
+
+### 症状
+
+左栏标签上下分栏后出现两轮相关观感：
+
+1. 上栏底部失去圆角，变成直角；
+2. 下栏左侧多出约 5px 缝隙，底部也不再与仓库名区域连续；
+3. 第一轮修复后，上栏底部出现一条横线与圆角重叠。
+
+### 复现条件
+
+- 左侧边栏包含至少两组上下排列的 `.workspace-tabs`（文件列表/搜索在上，书签在下）；
+- 使用 Ethereal 的「VS Code 布局」规则；
+- 单栏布局正常，问题只在上下分栏后出现。
+
+### 定位过程
+
+先核对 `workspace.json`：左栏是 `direction: horizontal` 的 split，两个 `tabs` 子节点上下排列。
+随后逐条比对主题规则：
+
+- 高优先级特例只命中第一组 `mod-top-left-space` 标签，设置 `margin: 0`、
+  `border-radius: 8px 8px 0 0`、`border-bottom: 0`；
+- 第二组标签回退到通用 `.workspace-tab-container`，得到 `margin-left: 5px` 与四角圆角；
+- 仓库名条仍按「上方是方底卡片」设计，只有底部圆角且 `border-top: 0`。
+
+这直接解释了上栏方底、下栏左缝与底部接缝断裂。
+
+第一版修复曾用 `:has(+ .workspace-sidedock-vault-profile)` 选择「紧邻仓库名的最后一栏」，
+隔离真机探针立刻失败。dump 根节点后看到实际子节点顺序是：
+
+```
+workspace-leaf-resize-handle
+workspace-sidedock-vault-profile
+workspace-sidedock-empty-state
+workspace-tabs.mod-top.mod-top-left-space
+workspace-tabs
+```
+
+仓库名条在 DOM 中位于标签**之前**，`order: 1` 只改变视觉顺序。因此改为
+`:not(:has(~ .workspace-tabs))` 选择最后一组标签，不依赖仓库名条的 DOM 位置。
+
+第一版修复后用户继续报告横线穿圆角。第二次真机探针在上栏容器底边连续取
+`elementFromPoint`，中心、左下曲线、右下曲线全部命中
+`workspace-leaf-resize-handle.tappable`。该手柄 computed 样式为：
+
+```
+rect: 325 × 3px
+border-bottom: 1px solid rgb(228, 228, 228)
+cursor: row-resize
+```
+
+至此确认横线来自拖拽手柄，而不是 `.workspace-tab-container` 的圆角边框。
+
+### 被证伪 / 排除的假设
+
+- **「下栏底部真的多了一段 margin」** —— 没有。下栏底边与仓库名条顶边坐标原本就相同；
+  观感断裂来自完整圆角、左侧缩进与仓库名条顶部无边框的组合。
+- **「横线是卡片自身的 `border-bottom`」** —— 卡片边框会沿圆角走； hit-test 与尺寸
+  （3px 高、`row-resize`）都指向拖拽手柄。
+- **「仓库名条是最后一组标签的相邻后兄弟」** —— DOM 顺序相反，靠 flex `order` 才移到底部。
+- **「隐藏拖拽线必须删掉手柄」** —— 不需要。只透明化 `border-bottom-color`，手柄尺寸、
+  hit-test 与 `row-resize` 光标全部保留。
+
+### 修复与回归
+
+- 左栏所有分栏统一 `margin: 0` 与完整圆角；最后一组标签覆盖为上圆角、方底、无下边框。
+- 左栏横向拖拽手柄增加 `border-bottom-color: transparent`。
+- 隔离真机实测：分栏两栏左边距均为 0；上栏 `border-radius: 8px`，下栏
+  `border-radius: 8px 8px 0 0` 且 `border-bottom-width: 0`；下栏底边与仓库名条顶边坐标一致。
+- 单栏回归：仍为 `8px 8px 0 0`、无下边框，完全保持原行为。
+- 拖拽线回归：computed `border-bottom-color: rgba(0, 0, 0, 0)`，`cursor: row-resize`。
+- `validate-settings`、`check-css.cjs` 与明暗 mock 渲染全部通过。
+
+---
+
 ## 2026-10-09 · 标注（callout）在实时预览下超出可读行宽 + 内部长内容不换行
 
 **结论**：官方 app.css 对 `.cm-callout` 写了 `overflow-wrap: normal`，不可断行的内容顶住了
