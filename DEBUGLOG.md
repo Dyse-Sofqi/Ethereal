@@ -7,6 +7,14 @@
 
 ---
 
+## 1.6.4 (2026-12-06)
+
+**主区分栏线压住卡片圆角（用户截图）：** 主题把 pane 做成 1px 圆角卡片，核心 `.workspace-split.mod-horizontal > * > .workspace-leaf-resize-handle` 的 `border-bottom` 压在卡片下沿。1.6.3 只给左栏补了 `border-bottom-color: transparent`（注释「避免直线穿过卡片的圆角」），主区漏了。
+
+**修复：** 把那条规则扩成同时覆盖 `.workspace-split.mod-root .workspace-leaf-resize-handle`（后代选择器，嵌套分栏也命中）。只改颜色不改宽度，拖拽与 hover 反馈不受影响。此前 MDRazor 插件里有一条等价的 `!important` 全局覆盖，现已移除，视觉归属回到主题。
+
+
+
 ## 2026-12-04 · 左侧边栏上下分栏的圆角、缩进、仓库名接缝与拖拽线重叠
 
 **结论**：旧选择器只认左栏第一组标签；仓库名条在 DOM 中位于标签之前，靠 `order: 1`

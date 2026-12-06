@@ -5,6 +5,12 @@ All notable changes to this theme are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 this project follows [Semantic Versioning](https://semver.org/).
 
+## [1.6.4] - 2026-12-06
+
+**错误修复.**
+
+- **主区上下分栏的拖拽线不再穿过面板圆角.** 1.6.3 已把左栏横向拖拽线透明化（避免直线穿过卡片圆角），但主区（`.workspace-split.mod-root`）漏了同样的处理：主题给每个 pane 的 `.workspace-tab-container` 画了 1px 圆角卡片，核心那条 `border-bottom` 正好压在卡片下沿、与底部圆角粘在一起。现把透明化扩展到主区（含嵌套分栏，用后代选择器），只改线条颜色、`border-bottom-width` 仍为 1px，拖拽热区不变。
+- **回归验证.** 静态页同时加载主题样式并构造 `.workspace-split.mod-root.mod-horizontal > .workspace-tabs > hr.workspace-leaf-resize-handle`，`getComputedStyle` 读到 `border-bottom-color: rgba(0,0,0,0)`、`border-bottom-width: 1px`。
 ## [1.6.3] - 2026-12-04
 
 **错误修复.**

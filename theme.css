@@ -8323,8 +8323,9 @@ div.workspace-tabs.mod-top.mod-top-right-space>div.workspace-tab-container {
   border-inline-end-width: var(--divider-width);
   border-color: transparent;
 }
-/* 左栏上下分栏的拖拽线透明，避免直线穿过卡片的圆角 */
-.workspace-split.mod-left-split > .workspace-tabs > .workspace-leaf-resize-handle {
+/* 上下分栏的拖拽线透明，避免直线穿过卡片的圆角（侧边栏与主区一致） */
+.workspace-split.mod-left-split > .workspace-tabs > .workspace-leaf-resize-handle,
+.workspace-split.mod-root .workspace-leaf-resize-handle {
   border-bottom-color: transparent;
 }
 
