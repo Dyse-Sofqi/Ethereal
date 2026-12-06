@@ -8408,6 +8408,15 @@ body:not(.is-phone) .workspace-leaf.mod-active .tree-item-self.has-focus {
 .vertical-tab-header::-webkit-scrollbar {
   display: none;
 }
+
+/* 侧边栏面板底部横向滚动条：官方 .workspace-leaf-content .view-content 用 overflow:auto，
+   书签列表在 2x DPI + 特定栏宽下会有 1px 亚像素溢出（scrollWidth = clientWidth + 1），
+   触发一条几乎满宽的横向滚动条 thumb（实测 2px 高、484/486px 宽、x=33–517）。
+   侧边栏面板没有需要横向滚动的内容，统一夹住横向轴即可；纵向 auto 保留。 */
+.workspace-split.mod-left-split .view-content,
+.workspace-split.mod-right-split .view-content {
+  overflow-x: hidden;
+}
 /* #endregion 目录区-结束 */
 
 /* 行宽（缩减栏宽模式下） */

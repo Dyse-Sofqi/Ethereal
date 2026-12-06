@@ -7,6 +7,30 @@
 
 ---
 
+## 1.6.5 (2026-12-06) · 书签面板底部横向滚动条
+
+**症状（用户截图）：** 左侧边栏书签面板底部、卡片边框内侧 6px 处，有一条几乎满宽的浅灰横条，看起来像横向滚动条。卡片内只有 3 条短书签，没有任何横向超长内容。
+
+**像素证据：** 截图 536×860，零依赖 PNG 解码逐行扫描：
+- `y=826–837`：x=23–527、RGB 226 —— 卡片下边框（12px 高，2x DPI 下 1px CSS 边框）；
+- `y=844–845`：x=33–517、RGB 228 —— 那条横条，**仅 2px 高**，两端 x=31→33 / 518→520 渐变（圆角），宽 484px / 卡片内宽 486px；
+- 横条与边框之间 y=838–843 是白色空隙，说明它不是边框的一部分。
+
+2px 高、圆角端、几乎满宽（thumb ≈ 轨道宽）正是横向滚动条 thumb 的特征：thumb 宽度比 ≈ `clientWidth / scrollWidth`，接近 1 说明 `scrollWidth` 只比 `clientWidth` 大几个像素。
+
+**定位过程（真机 CDP，隔离实例 + 用户库配置副本）：**
+1. 隔离库（Ethereal / 默认主题两态）打开书签视图：`view-content` 的 `scrollWidth = clientWidth`，`delta=0`，无滚动条。长标题书签四态对照也不复现 —— 书签项用的是 `.tree-item-inner`（官方 `white-space: pre-wrap` + `overflow: hidden`），**不吃** `--nav-item-white-space`（主题默认 `pre`）。这条假设被证伪。
+2. 用户库配置副本（13 个片段 + style-tuner + md-razor，appearance / bookmarks / workspace 全复制）同样 delta=0，说明不是插件或片段引入。
+3. 关键实验：向 `.view-content` 注入一个 `width: calc(100% + 0.5px)` 的 1px 高元素 → `scrollWidth` 立刻 `clientWidth + 1`，横向滚动成立。**确认只需要 1px 亚像素溢出就够**。移除主题给 `.workspace-tab-container` 的 1px 边框并不能消除（注入元素仍在），排除边框为根因。
+
+**真因：** 官方 app.css 给 `.workspace-leaf-content .view-content` 写的是 `overflow: auto`（两轴都是 auto）。侧边栏面板在某些栏宽 / DPI 组合下，内容盒会出现 1px 亚像素溢出，于是纵向滚动条之外又冒出一条横向滚动条。主题原本有隐藏滚动条的规则，但只覆盖 `.nav-files-container.node-insert-event.show-unsupported` 与 `.vertical-tab-header`，**没有覆盖 `.view-content`**。
+
+**修复：** 给 `.workspace-split.mod-left-split .view-content` / `.mod-right-split .view-content` 加 `overflow-x: hidden`，纵向 `auto` 不动。侧边栏面板没有需要横向滚动的内容，夹掉横向轴无功能损失。
+
+**回归（真机）：** 用户库副本加载修复后的 theme.css，注入 `calc(100% + 2px)` 溢出元素 → `scrollWidth 243 > clientWidth 241`，但 computed `overflow-x: hidden`、`canScrollX: false`；书签面板 `overflow-y` 仍为 `auto`。
+
+---
+
 ## 1.6.4 (2026-12-06)
 
 **主区分栏线压住卡片圆角（用户截图）：** 主题把 pane 做成 1px 圆角卡片，核心 `.workspace-split.mod-horizontal > * > .workspace-leaf-resize-handle` 的 `border-bottom` 压在卡片下沿。1.6.3 只给左栏补了 `border-bottom-color: transparent`（注释「避免直线穿过卡片的圆角」），主区漏了。

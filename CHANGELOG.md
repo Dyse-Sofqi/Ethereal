@@ -5,6 +5,12 @@ All notable changes to this theme are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 this project follows [Semantic Versioning](https://semver.org/).
 
+## [1.6.5] - 2026-12-06
+
+**错误修复.**
+
+- **去掉侧边栏书签面板底部的横向滚动条.** 官方 app.css 让每个面板的 `.view-content` 两轴都是 `overflow: auto`；在 2x DPI 与某些栏宽下，书签列表会产生 1px 亚像素溢出，于是纵向滚动条之外多出一条几乎满宽的横向滚动条（实测 thumb 2px 高、484/486px 宽）。现给左右侧边栏的 `.view-content` 加 `overflow-x: hidden`，纵向 `auto` 保留；侧边栏面板没有需要横向滚动的内容。排查中证伪了两个假设：长书签标题（书签项用 `.tree-item-inner`，不吃 `--nav-item-white-space`）与主题给 pane 画的 `border: 1px`。真机回归：注入 2px 溢出后 `scrollWidth > clientWidth` 但不可横向滚动，纵向仍可滚动。
+
 ## [1.6.4] - 2026-12-06
 
 **错误修复.**
