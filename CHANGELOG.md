@@ -5,6 +5,14 @@ All notable changes to this theme are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 this project follows [Semantic Versioning](https://semver.org/).
 
+## [1.6.6] - 2026-12-08
+
+**错误修复.**
+
+- **右边栏上下分栏后，下面那栏重新与窗口留出缝隙.** 原先只有一条只认顶部标签的特例（`div.workspace-tabs.mod-top.mod-top-right-space > .workspace-tab-container`）给了 `margin-right: 10px`；右边栏一拆成上下两栏，下面那栏就回退到通用规则的 `margin-right: 0`，卡片圆角直接压在窗口右边缘上，两栏右边距一宽一窄。现改用 `.workspace-split.mod-right-split > .workspace-tabs > .workspace-tab-container` 统一 `margin: 0 10px 0 5px`，单栏与分栏、上下两栏的右侧留白一致；顶部特例规则随之删除（作用范围本就只覆盖这一处，只是不再只命中第一组标签）。
+- **右边栏上下分栏的拖拽线不再穿过卡片圆角.** 与 1.6.3（左栏）、1.6.4（主区）同一处遗漏：右栏横向拖拽手柄的 `border-bottom` 是一条 300px 满宽直线，正好压在上栏卡片的底部圆角上，圆角外侧露出一截直线。现把它并入同一条透明化规则，只改颜色、`border-bottom-width` 仍为 1px，`row-resize` 热区与光标不变。
+- **回归验证.** 隔离 Obsidian 真机实例（1.15.0，独立 APPDATA / user-data-dir / 迷你库）把右栏拆成上下两栏：修复前两栏 computed `margin-right` 分别为 `10px` / `0px`、横向拖拽手柄 `border-bottom-color: rgb(228,228,228)`；修复后两栏均为 `0px 10px 0px 5px`、手柄 `rgba(0,0,0,0)` 且 `cursor: row-resize` 不变。像素级 A/B（2x 截屏 + ASCII 像素图）显示修复前 y=386 那行从栏左边界起就是通长直线，修复后只剩卡片自身的圆角边框、圆角外侧为空。单栏布局回归：右栏仍是 `margin: 0 10px 0 5px`、`border-radius: 8px`，与修复前一致。
+
 ## [1.6.5] - 2026-12-06
 
 **错误修复.**

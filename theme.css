@@ -8313,7 +8313,10 @@ body:not(.is-mobile) .workspace-split.mod-left-split .workspace-sidedock-vault-p
   border-radius: 8px;
   margin: 0px 0px 0px 5px;
 }
-div.workspace-tabs.mod-top.mod-top-right-space>div.workspace-tab-container {
+/* 右边栏各分栏统一左右留白：左侧 5px 与主区分隔，右侧 10px 与窗口留缝。
+   旧规则只认顶部那组标签（mod-top-right-space），右边栏一旦上下分栏，
+   下面那栏就回退到通用规则的 margin-right: 0，卡片圆角直接贴死窗口边缘。 */
+.workspace-split.mod-right-split > .workspace-tabs > .workspace-tab-container {
   margin: 0px 10px 0px 5px;
 }
 .workspace-split.mod-vertical>*>.workspace-leaf-resize-handle,
@@ -8323,8 +8326,9 @@ div.workspace-tabs.mod-top.mod-top-right-space>div.workspace-tab-container {
   border-inline-end-width: var(--divider-width);
   border-color: transparent;
 }
-/* 上下分栏的拖拽线透明，避免直线穿过卡片的圆角（侧边栏与主区一致） */
+/* 上下分栏的拖拽线透明，避免直线穿过卡片的圆角（左栏、右栏与主区一致） */
 .workspace-split.mod-left-split > .workspace-tabs > .workspace-leaf-resize-handle,
+.workspace-split.mod-right-split > .workspace-tabs > .workspace-leaf-resize-handle,
 .workspace-split.mod-root .workspace-leaf-resize-handle {
   border-bottom-color: transparent;
 }

@@ -7,6 +7,59 @@
 
 ---
 
+## 1.6.6 (2026-12-08) · 右侧边栏上下分栏：拖拽线穿圆角 + 右栏贴死窗口
+
+**结论**：两个问题都源自「只在单栏前提下成立」的规则。① 右栏的右侧留白靠
+`div.workspace-tabs.mod-top.mod-top-right-space > div.workspace-tab-container` 这一条特例给，
+只命中**第一组**标签，分栏后下面那栏掉回通用规则的 `margin-right: 0`；
+② 横向拖拽手柄的 `border-bottom` 是通长直线，1.6.3 / 1.6.4 分别给左栏和主区透明化了，
+右栏漏了同一条。
+
+**症状**：右侧边栏上下分栏后，上面那栏底部有一条横线压在圆角上；下面那栏卡片圆角直接
+压在窗口右边缘（上栏却有 10px 留白，两栏右边距一宽一窄）。
+
+**复现条件**：右栏至少两组上下排列的 `.workspace-tabs`；`is-hidden-frameless`（Windows
+默认）时顶部标签才带 `mod-top-right-space`，所以单栏时看不出问题。
+
+**定位过程**：
+
+1. 先确认类名。Obsidian 1.14 起把分栏修饰类改成 primary / secondary，
+   但 `Ka(side,"mod-{side}-split")` 会**同时**输出新旧两套
+   （`mod-primary-split` + `mod-left-split`），所以主题里 `.mod-left-split` /
+   `.mod-right-split` 仍然命中 —— 不用改选择器基名。
+2. 真机 dump 右栏 DOM：`workspace-split mod-horizontal mod-sidedock mod-secondary-split
+   mod-right-split` → `[hr.handle, .workspace-sidedock-empty-state,
+   .workspace-tabs.mod-top.mod-top-right-space, .workspace-tabs]`，每层 `.workspace-tabs`
+   自带一个 `hr.workspace-leaf-resize-handle`（与左栏结构一致）。
+3. 量 computed：上栏 `margin: 0px 10px 0px 5px`，下栏 `margin: 0px 0px 0px 5px`；
+   横向手柄 `rect 723,384 300×3`、`border-bottom 1px rgb(228,228,228)`、`cursor: row-resize`。
+4. 像素级 A/B 才敢下判断：注入还原样式复现问题态、再对比修复态，把 30×14 CSS px 的圆角
+   区域按设备像素打成 ASCII 图。修复前 y=386.0/386.5 两行从图像最左侧（栏左边界）起就是
+   连续直线；修复后这两行只剩卡片自身的圆角边框，圆角外侧为空。
+
+**被证伪 / 排除的假设**：
+
+- **「横线是卡片 `border-bottom` 与手柄重叠」** —— 不是。卡片边框沿圆角走，直线段只出现在
+  圆角外侧（x 723–732），正是手柄那条 300px 满宽线。
+- **「分栏时右栏的 `mod-top-right-space` 类会丢」** —— 不会。它是按 split 的第一组标签
+  动态加的，与栏数无关；丢的是**下面那栏**没有这条特例。
+- **「用 `--divider-color` 注入就能复现问题态」** —— 第一轮 A/B 因此失败：本主题把
+  `--divider-color` 保持为 `#e4e4e4`，但手柄的透明化靠 `border-color: transparent`，
+  注入 `var(--divider-color)` 得到的仍是透明，两张截图一模一样。改成显式
+  `rgb(228,228,228)` 才有差异 —— **A/B 要能证明「不修就一定看得见」，否则等于没测**。
+- **「隔离实例里改了 theme.css 就能看到效果」** —— 不行。迷你库的 `customCss.disabled`
+  为 true（`app.customCss.disabled`），主题样式表长度 0，量到的全是官方默认值
+  （`margin: 0`、`border: 0`）。必须先 `app.customCss.globallyEnable()` 再 `loadTheme()`，
+  否则整轮探针都在量一个没加载主题的窗口。
+
+**修复与回归**：右栏各分栏统一 `margin: 0px 10px 0px 5px`（顶部特例规则删除）；右栏横向
+手柄并入透明化规则。真机实测两栏 margin 一致、手柄 `rgba(0,0,0,0)` 且 `row-resize` 保留；
+单栏回归仍是 `0px 10px 0px 5px` + `8px` 圆角；左栏与主区未受影响（左栏仍 `margin: 0`、
+下栏 `8px 8px 0px 0px`）。CSSOM 校验规则数仍为 158 条（无规则被游离注释吞掉），
+`validate-settings` 通过。
+
+---
+
 ## 1.6.5 (2026-12-06) · 书签面板底部横向滚动条
 
 **症状（用户截图）：** 左侧边栏书签面板底部、卡片边框内侧 6px 处，有一条几乎满宽的浅灰横条，看起来像横向滚动条。卡片内只有 3 条短书签，没有任何横向超长内容。
